@@ -1,5 +1,10 @@
 # `fetch-blackbox`
 
+[![npm version](https://img.shields.io/npm/v/fetch-blackbox)](https://www.npmjs.com/package/fetch-blackbox)
+[![CI](https://github.com/Anubhavguptabhaya/fetch-blackbox/actions/workflows/ci.yml/badge.svg)](https://github.com/Anubhavguptabhaya/fetch-blackbox/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
+
 Zero-dependency outbound `fetch` flight recorder for Node.js. Drop it into dev servers or integration tests to automatically catch the silent HTTP bugs that cause production outages:
 
 - **Missing timeouts (`missing-timeout`)** — flags `fetch()` calls without an `AbortSignal` timeout.
@@ -94,6 +99,32 @@ npm test
 npm run build
 node examples/demo.mjs
 ```
+
+## Vitest / Jest CI Guard
+
+```ts
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { createFetchBlackbox, type FetchBlackbox } from 'fetch-blackbox';
+
+let box: FetchBlackbox;
+
+beforeEach(() => {
+  box = createFetchBlackbox({ failOn: ['missing-timeout', 'n-plus-one', 'retry-storm'] });
+});
+
+afterEach(() => {
+  box.destroy();
+});
+
+it('makes resilient outbound HTTP calls', async () => {
+  await runOrderService();
+  expect(() => box.assertClean()).not.toThrow();
+});
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
